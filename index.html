@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#29234d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>My Debt Planner</title>
+<style>
+:root{--ink:#282344;--purple:#51458b;--bg:#f5f3fa;--muted:#77738a;--line:#e8e4f0;--green:#18865b;--red:#b74652}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,#29234d,#55478c);color:white;padding:24px 18px 22px;border-radius:0 0 24px 24px}
+h1{font-size:21px;margin:0 0 6px}.sub{font-size:12px;color:#d9d2f5}.balance{font-size:32px;font-weight:800;margin:8px 0}
+.wrap{max-width:680px;margin:auto;padding:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px #29234d08}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:20px;display:block;margin-top:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;background:white;padding:7px;border-radius:14px;margin:0 0 13px;position:sticky;top:0;z-index:2}
+nav button{border:0;background:transparent;padding:10px 3px;border-radius:10px;color:var(--muted);font-size:11px}nav button.active{background:#eeeafa;color:var(--purple);font-weight:700}
+h2{font-size:17px;margin:5px 0 12px}.muted{color:var(--muted);font-size:12px}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+button,.btn{cursor:pointer}.primary{background:var(--purple);color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:700}.secondary{background:#eeeafa;color:var(--purple);border:0;border-radius:10px;padding:9px 12px;font-weight:650}.danger{color:var(--red);background:#fff0f1;border:0;border-radius:9px;padding:8px}
+input,select{width:100%;padding:12px;border:1px solid #ddd7e9;border-radius:10px;background:white;color:var(--ink);font:inherit;margin:5px 0 12px}label{font-size:12px;color:var(--muted)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}.hidden{display:none}.pill{font-size:11px;background:#eeeafa;color:var(--purple);padding:4px 8px;border-radius:20px}.bar{height:8px;background:#eeeaf4;border-radius:9px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:#7b6bc0}.actions{display:flex;gap:8px;flex-wrap:wrap}.amount{font-weight:750}.green{color:var(--green)}.red{color:var(--red)}.empty{text-align:center;padding:24px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="sub">พื้นที่จัดการการเงินส่วนตัว</div><h1>My Debt Planner</h1><div class="sub" id="monthLabel"></div><div class="balance" id="balance">฿0</div><div class="sub">เงินคงเหลือโดยประมาณของเดือนนี้</div></header>
+<div class="wrap">
+<nav>
+<button class="active" data-tab="home">ภาพรวม</button><button data-tab="records">บันทึกรายการ</button><button data-tab="debts">จัดการหนี้</button><button data-tab="history">ย้อนหลัง</button>
+</nav>
+<section id="home">
+<div class="grid">
+<div class="card metric"><small>รายรับเดือนนี้</small><strong id="income">฿0</strong></div>
+<div class="card metric"><small>รายจ่ายเดือนนี้</small><strong id="expense">฿0</strong></div>
+<div class="card metric"><small>หนี้คงเหลือที่บันทึก</small><strong id="debtTotal">฿0</strong></div>
+<div class="card metric"><small>เงินออมสะสม</small><strong id="savings">฿0</strong></div>
+</div>
+<div class="card"><h2>งบประมาณประจำเดือน</h2><div class="row"><span>รายรับตั้งต้น</span><b>12,000</b></div><div class="row"><span>ค่าใช้จ่ายในบ้าน</span><b>3,000</b></div><div class="row"><span>ค่าใช้จ่ายส่วนตัว</span><b>3,000</b></div><div class="row"><span>ค่างวดเงินติดล้อ</span><b>2,266</b></div><div class="row"><span>เป้าหมายเงินออม/เดือน</span><b>500</b></div><p class="muted">ตัวเลขเป็นแผนตั้งต้น แก้ไขได้โดยเพิ่มรายการรับ–จ่ายจริงในหน้าบันทึกรายการ</p></div>
+<div class="card"><h2>ความคืบหน้าปลดหนี้</h2><div id="debtProgress"></div></div>
+<div class="card"><h2>รายการล่าสุด</h2><div id="recent"></div></div>
+</section>
+<section id="records" class="hidden">
+<div class="card"><h2>เพิ่มรายการรับ–จ่าย / ออม / ชำระหนี้</h2>
+<form id="recordForm"><div class="formgrid">
+<div><label>ประเภทรายการ</label><select id="type"><option value="income">รายรับ</option><option value="expense">รายจ่าย</option><option value="saving">เงินออม</option><option value="repayment">ชำระหนี้</option></select></div>
+<div><label>วันที่</label><input id="date" type="date" required></div>
+<div><label>จำนวนเงิน (บาท)</label><input id="amount" type="number" min="1" step="0.01" placeholder="เช่น 500" required></div>
+<div><label>หมวดหมู่</label><input id="category" placeholder="เช่น เงินเดือน / ค่าอาหาร"></div>
+<div class="full" id="debtSelectWrap"><label>เจ้าหนี้ (กรณีชำระหนี้)</label><select id="debtSelect"></select></div>
+<div class="full"><label>รายละเอียดเพิ่มเติม</label><input id="note" placeholder="บันทึกช่วยจำ (ถ้ามี)"></div>
+</div><button class="primary" type="submit">บันทึกรายการ</button></form></div>
+<div class="card"><h2>รายการในเดือนนี้</h2><div id="recordList"></div></div>
+</section>
+<section id="debts" class="hidden">
+<div class="card"><h2>รายการหนี้</h2><p class="muted">ยอดเริ่มต้นตามข้อมูลที่ให้ไว้ แก้ไขยอดหรือเพิ่มเจ้าหนี้ได้</p><div id="debtList"></div></div>
+<div class="card"><h2>เพิ่มเจ้าหนี้</h2><form id="debtForm"><label>ชื่อเจ้าหนี้ / สินเชื่อ</label><input id="debtName" required placeholder="ชื่อเจ้าหนี้"><label>ยอดหนี้ (บาท)</label><input id="debtAmount" type="number" min="0" required placeholder="ยอดคงเหลือ"><button class="primary">เพิ่มหนี้</button></form></div>
+</section>
+<section id="history" class="hidden">
+<div class="card"><h2>สรุปย้อนหลังรายเดือน</h2><div id="historyList"></div></div>
+<div class="card"><h2>สำรองข้อมูล</h2><p class="muted">ดาวน์โหลดไฟล์ JSON เพื่อเก็บสำเนาข้อมูล หรือกู้คืนข้อมูลจากไฟล์เดิม</p><div class="actions"><button class="secondary" id="export">ส่งออกข้อมูล</button><label class="secondary">นำเข้าข้อมูล<input id="import" type="file" accept="application/json" style="display:none"></label></div></div>
+</section>
+<footer>ข้อมูลเก็บไว้ในเบราว์เซอร์บนอุปกรณ์นี้เป็นหลัก • ควรส่งออกสำรองข้อมูลเป็นประจำ</footer>
+</div>
+<script>
+const KEY='myDebtPlanner_v1';
+const initial={debts:[
+{name:'เงินติดล้อ (ยอดค้าง)',balance:6798,initial:6798},
+{name:'ป๊ะป๊า',balance:5000,initial:5000},{name:'อาแม็ก',balance:1000,initial:1000},
+{name:'น้ามิ้น',balance:1000,initial:1000},{name:'อจ.',balance:1000,initial:1000},
+{name:'ย่าฝน',balance:3000,initial:3000},{name:'ย่านา',balance:2000,initial:2000},
+{name:'พี่เจ',balance:2000,initial:2000},{name:'พี่มิ้ง',balance:1500,initial:1500},{name:'พี่ติ๊ก',balance:8000,initial:8000}
+],records:[],monthlyBudget:{income:12000,home:3000,personal:3000,installment:2266,saving:500}};
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}catch(e){data=structuredClone(initial)}
+const $=id=>document.getElementById(id), money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:2}), monthKey=d=>(d||'').slice(0,7), today=()=>new Date().toISOString().slice(0,10);
+$('date').value=today();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function month(){return today().slice(0,7)}
+function sum(list,fn){return list.reduce((a,x)=>a+fn(x),0)}
+function currentRecords(){return data.records.filter(r=>monthKey(r.date)===month())}
+function totals(){let rs=currentRecords();return {inc:sum(rs.filter(r=>r.type==='income'),r=>r.amount),exp:sum(rs.filter(r=>r.type==='expense'),r=>r.amount),sav:sum(rs.filter(r=>r.type==='saving'),r=>r.amount),rep:sum(rs.filter(r=>r.type==='repayment'),r=>r.amount)}}
+function render(){
+$('monthLabel').textContent=new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+let t=totals(), debt=sum(data.debts,d=>d.balance);
+$('balance').textContent=money(t.inc-t.exp-t.sav-t.rep);
+$('income').textContent=money(t.inc);$('expense').textContent=money(t.exp);$('debtTotal').textContent=money(debt);
+$('savings').textContent=money(sum(data.records.filter(r=>r.type==='saving'),r=>r.amount));
+let paid=sum(data.debts,d=>Math.max(0,d.initial-d.balance)), start=sum(data.debts,d=>d.initial), pct=start?Math.min(100,paid/start*100):0;
+$('debtProgress').innerHTML=`<div class="row"><span>ชำระหนี้แล้ว ${money(paid)}</span><b>${pct.toFixed(1)}%</b></div><div class="bar"><i style="width:${pct}%"></i></div><p class="muted">ยอดหนี้คงเหลือ ${money(debt)}</p>`;
+$('recent').innerHTML=renderRecords(data.records.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5));
+$('recordList').innerHTML=renderRecords(currentRecords().slice().sort((a,b)=>b.date.localeCompare(a.date)));
+$('debtList').innerHTML=data.debts.map((d,i)=>`<div class="row"><div><b>${esc(d.name)}</b><div class="muted">ยอดตั้งต้น ${money(d.initial)}</div><b>${money(d.balance)}</b></div><button class="secondary" onclick="editDebt(${i})">แก้ไข</button></div>`).join('')||'<div class="empty">ยังไม่มีหนี้</div>';
+$('debtSelect').innerHTML=data.debts.map((d,i)=>`<option value="${i}">${esc(d.name)} — ${money(d.balance)}</option>`).join('');
+let months=[...new Set(data.records.map(r=>monthKey(r.date)))].sort().reverse();
+$('historyList').innerHTML=months.map(m=>{let rs=data.records.filter(r=>monthKey(r.date)===m), inc=sum(rs.filter(r=>r.type==='income'),r=>r.amount),exp=sum(rs.filter(r=>r.type==='expense'),r=>r.amount),rep=sum(rs.filter(r=>r.type==='repayment'),r=>r.amount),sav=sum(rs.filter(r=>r.type==='saving'),r=>r.amount);return `<div class="row"><div><b>${m}</b><div class="muted">รับ ${money(inc)} • จ่าย ${money(exp)} • คืนหนี้ ${money(rep)} • ออม ${money(sav)}</div></div><b>${money(inc-exp-rep-sav)}</b></div>`}).join('')||'<div class="empty">ยังไม่มีประวัติ ลองเพิ่มรายการแรกได้เลย</div>';
+$('debtSelectWrap').classList.toggle('hidden',$('type').value!=='repayment');
+}
+function renderRecords(rs){return rs.length?rs.map(r=>`<div class="row"><div><b>${esc(r.category||label(r.type))}</b><div class="muted">${r.date} ${r.note?'• '+esc(r.note):''}</div><div class="muted">${r.debtName?esc(r.debtName):''}</div></div><div class="amount ${r.type==='income'||r.type==='saving'?'green':r.type==='repayment'?'':'red'}">${r.type==='income'?'+':r.type==='saving'?'ออม ':'−'}${money(r.amount)} <button class="danger" onclick="delRecord('${r.id}')">ลบ</button></div></div>`).join(''):'<div class="empty">ยังไม่มีรายการ</div>'}
+function label(t){return {income:'รายรับ',expense:'รายจ่าย',saving:'เงินออม',repayment:'ชำระหนี้'}[t]}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.delRecord=id=>{if(!confirm('ลบรายการนี้ใช่ไหม? ยอดหนี้จะถูกปรับคืนด้วย'))return;let r=data.records.find(x=>x.id===id);if(r&&r.type==='repayment'){let d=data.debts.find(x=>x.name===r.debtName);if(d)d.balance+=r.amount}data.records=data.records.filter(x=>x.id!==id);save()}
+window.editDebt=i=>{let d=data.debts[i],v=prompt('แก้ไขยอดหนี้คงเหลือของ '+d.name,d.balance);if(v!==null&&!isNaN(+v)&&+v>=0){d.balance=+v;save()}}
+$('type').onchange=render;
+$('recordForm').onsubmit=e=>{e.preventDefault();let type=$('type').value,amount=+$('amount').value,idx=+$('debtSelect').value;if(!amount||amount<0)return;let debtName='';if(type==='repayment'){let d=data.debts[idx];if(!d)return;if(amount>d.balance&&!confirm('ยอดชำระมากกว่ายอดหนี้คงเหลือ ต้องการบันทึกหรือไม่?'))return;d.balance=Math.max(0,d.balance-amount);debtName=d.name}
+data.records.push({id:crypto.randomUUID(),type,amount,date:$('date').value,category:$('category').value||label(type),note:$('note').value,debtName});e.target.reset();$('date').value=today();save();alert('บันทึกรายการแล้ว')};
+$('debtForm').onsubmit=e=>{e.preventDefault();let name=$('debtName').value.trim(),amount=+$('debtAmount').value;if(!name||amount<0)return;data.debts.push({name,balance:amount,initial:amount});e.target.reset();save()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['home','records','debts','history'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-debt-planner-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.debts||!x.records)throw 0;if(confirm('นำเข้าข้อมูลและแทนที่ข้อมูลปัจจุบัน?')){data=x;save();alert('นำเข้าข้อมูลแล้ว')}}catch(_){alert('ไฟล์ไม่ถูกต้อง')}};r.readAsText(f)};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js');
+</script></body></html>
